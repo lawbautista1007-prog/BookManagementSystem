@@ -1,7 +1,5 @@
 <?php
 require __DIR__ . '/../config/db.php';
-$pageTitle = 'All Books';
-
 $search = trim($_GET['search'] ?? '');
 $categoryId = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT);
 if ($categoryId === false) {
@@ -32,9 +30,15 @@ $sql .= " ORDER BY b.title";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-require __DIR__ . '/../includes/header.php';
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Books</title>
+</head>
+<body>
 <h1>All Books</h1>
 
 <form method="get" action="/books/list.php">
@@ -84,4 +88,5 @@ require __DIR__ . '/../includes/header.php';
         <?php endforeach; ?>
     <?php endif; ?>
 </table>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+</body>
+</html>
