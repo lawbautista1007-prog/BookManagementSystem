@@ -39,7 +39,7 @@ require __DIR__ . '/../includes/header.php';
 <p>Editing: <strong><?= e($book['title']) ?></strong></p>
 <p><a href="/books/list.php">&larr; Back to book list</a></p>
 <?php foreach ($errors as $err): ?><div class="alert alert-error"><?= e($err) ?></div><?php endforeach; ?>
-<form method="post" class="form" novalidate>
+<form method="post" class="form" novalidate onsubmit="return confirm('Save changes to this book?')">
     <input type="hidden" name="id" value="<?= (int)$id ?>">
     <?php $submit = 'Save Changes'; require __DIR__ . '/_form_fields.php'; ?>
 </form>
