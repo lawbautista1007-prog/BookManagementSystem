@@ -2,19 +2,61 @@
 require __DIR__ . '/../config/db.php';
 $pageTitle = 'All Books';
 
-$stmt = $pdo->prepare(
-    "SELECT b.id, b.title, b.author, b.isbn, b.year_published, b.quantity,
-            c.name AS category_name
-     FROM books b
-     LEFT JOIN categories c ON b.category_id = c.id
-     ORDER BY b.title"
-);
-$stmt->execute();
+$search = trim($_GET['search'] ?? '');
+$categoryId = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT);
+if ($categoryId === false) {
+    $categoryId = null;
+}
+
+$categoryStmt = $pdo->query('SELECT id, name FROM categories ORDER BY name');
+$categories = $categoryStmt->fetchAll(PDO::FETCH_ASSOC);
+
+$sql = "SELECT b.id, b.title, b.author, b.isbn, b.year_published, b.quantity,
+               c.name AS category_name
+        FROM books b
+        LEFT JOIN categories c ON b.category_id = c.id
+        WHERE 1 = 1";
+$params = [];
+
+if ($search !== '') {
+    $sql .= " AND (b.title LIKE :search OR b.author LIKE :search)";
+    $params['search'] = '%' . $search . '%';
+}
+
+if ($categoryId !== null && $categoryId > 0) {
+    $sql .= " AND b.category_id = :category_id";
+    $params['category_id'] = $categoryId;
+}
+
+$sql .= " ORDER BY b.title";
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
 $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 require __DIR__ . '/../includes/header.php';
 ?>
 <h1>All Books</h1>
+
+<form method="get" action="/books/list.php">
+    <label for="search">Search title or author:</label>
+    <input type="search" id="search" name="search"
+           value="<?= htmlspecialchars($search) ?>"
+           placeholder="Enter title or author">
+
+    <label for="category">Category:</label>
+    <select id="category" name="category">
+        <option value="">All categories</option>
+        <?php foreach ($categories as $category): ?>
+            <option value="<?= (int)$category['id'] ?>"
+                <?= $categoryId === (int)$category['id'] ? 'selected' : '' ?>>
+                <?= htmlspecialchars($category['name']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <button type="submit">Search</button>
+    <a href="/books/list.php">Reset</a>
+</form>
 
 <table border="1" cellpadding="6">
     <tr>
