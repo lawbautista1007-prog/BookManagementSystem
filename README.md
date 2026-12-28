@@ -57,3 +57,9 @@ _Add screenshots of the home page, book list, add/edit form, search results and 
 
 ## Merge Conflict Log
 _Add a screenshot of the conflict and of the resolution here, with a short description of which file and which members were involved._
+
+## Edit Book
+1. Open the book list and click Edit on a book.
+2. Change the details, then click Save Changes and confirm.
+3. An ISBN already used by another book is not allowed.
+4. Click Back to book list to leave without saving.
