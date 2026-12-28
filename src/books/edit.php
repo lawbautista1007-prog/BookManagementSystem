@@ -37,6 +37,7 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <h1>Edit Book</h1>
 <p>Editing: <strong><?= e($book['title']) ?></strong></p>
+<p><a href="/books/list.php">&larr; Back to book list</a></p>
 <?php foreach ($errors as $err): ?><div class="alert alert-error"><?= e($err) ?></div><?php endforeach; ?>
 <form method="post" class="form" novalidate>
     <input type="hidden" name="id" value="<?= (int)$id ?>">
