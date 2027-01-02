@@ -8,10 +8,16 @@ $data = ['title'=>'','author'=>'','isbn'=>'','category_id'=>'','year_published'=
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$errors, $data] = validate_book($_POST);
     if (!$errors) {
-        $stmt = $pdo->prepare('INSERT INTO books (title, author, isbn, category_id, year_published, quantity) VALUES (?, ?, ?, ?, ?, ?)');
-        $stmt->execute([$data['title'], $data['author'], $data['isbn'], (int)$data['category_id'], (int)$data['year_published'], (int)$data['quantity']]);
-        header('Location: /books/list.php?msg=added');
-        exit;
+        $dup = $pdo->prepare('SELECT id FROM books WHERE isbn = ?');
+        $dup->execute([$data['isbn']]);
+        if ($dup->fetch()) {
+            $errors[] = 'A book already uses this ISBN.';
+        } else {
+            $stmt = $pdo->prepare('INSERT INTO books (title, author, isbn, category_id, year_published, quantity) VALUES (?, ?, ?, ?, ?, ?)');
+            $stmt->execute([$data['title'], $data['author'], $data['isbn'], (int)$data['category_id'], (int)$data['year_published'], (int)$data['quantity']]);
+            header('Location: /books/list.php?msg=added');
+            exit;
+        }
     }
 }
 $categories = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll();
